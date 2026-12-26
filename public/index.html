@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>张伟城赛博灵堂</title>
+  <meta name="description" content="赛博灵堂 · 电子纪念馆 — 在线敬香、献花与吊唁留言墙" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230c0c0c' stroke='%23c9a96e' stroke-width='3'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' fill='%23e4c992' font-family='serif'%3E%E5%A5%A0%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- 背景飘落纸钱与袅袅青烟画布 -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <!-- 细腻纸纹噪点层 -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <!-- 柔和暗角与神龛暖光 -->
+  <div class="vignette-backdrop" aria-hidden="true"></div>
+
+  <!-- 右上角默认静音音乐开关 -->
+  <div class="bgm-control">
+    <button
+      id="bgm-toggle"
+      class="bgm-btn"
+      type="button"
+      aria-pressed="false"
+      aria-label="切换背景音乐（默认静音）"
+      title="点击播放背景音乐（需放置 public/bgm.mp3）"
+    >
+      <svg class="bgm-icon bgm-icon-muted" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <line x1="23" y1="9" x2="17" y2="15" />
+        <line x1="17" y1="9" x2="23" y2="15" />
+      </svg>
+      <svg class="bgm-icon bgm-icon-playing" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+      <span id="bgm-label" class="bgm-label">静音</span>
+    </button>
+    <p id="bgm-hint" class="bgm-hint" role="status" aria-live="polite" hidden></p>
+  </div>
+
+  <!-- 可复用的中式装饰 SVG 符号定义 -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <!-- 回纹角饰 -->
+      <symbol id="corner-fret" viewBox="0 0 48 48">
+        <path d="M2 46V2h44v6H8v38H2z" fill="currentColor" />
+        <path d="M12 40V12h28v5H17v23h-5z" fill="currentColor" opacity="0.88" />
+        <path d="M22 30V22h8v4h-4v4h-4z" fill="currentColor" opacity="0.72" />
+      </symbol>
+
+      <!-- 极简白菊花 SVG -->
+      <symbol id="chrysanthemum" viewBox="0 0 120 120">
+        <!-- 外层花瓣 -->
+        <g fill="#dfd9ce" opacity="0.9">
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(20 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(40 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(60 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(80 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(100 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(120 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(140 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(160 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(180 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(200 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(220 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(240 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(260 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(280 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(300 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(320 60 60)" />
+          <ellipse cx="60" cy="18" rx="6.2" ry="20" transform="rotate(340 60 60)" />
+        </g>
+        <!-- 中层花瓣 -->
+        <g fill="#f2ede3" opacity="0.96">
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(10 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(34 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(58 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(82 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(106 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(130 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(154 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(178 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(202 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(226 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(250 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(274 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(298 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(322 60 60)" />
+          <ellipse cx="60" cy="27" rx="4.8" ry="15" transform="rotate(346 60 60)" />
+        </g>
+        <!-- 内层碎瓣与花蕊 -->
+        <g fill="#f8f5ef" opacity="0.95">
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(15 60 60)" />
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(45 60 60)" />
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(75 60 60)" />
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(105 60 60)" />
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(135 60 60)" />
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(165 60 60)" />
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(195 60 60)" />
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(225 60 60)" />
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(255 60 60)" />
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(285 60 60)" />
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(315 60 60)" />
+          <ellipse cx="60" cy="39" rx="3.4" ry="9" transform="rotate(345 60 60)" />
+        </g>
+        <circle cx="60" cy="60" r="14" fill="#c7b27c" opacity="0.92" />
+        <circle cx="60" cy="60" r="9.5" fill="#a89056" opacity="0.88" />
+        <circle cx="56" cy="56" r="1.4" fill="#f3e7c2" opacity="0.8" />
+        <circle cx="63" cy="57" r="1.3" fill="#f3e7c2" opacity="0.7" />
+        <circle cx="58" cy="63" r="1.3" fill="#f3e7c2" opacity="0.75" />
+        <circle cx="64" cy="63" r="1.2" fill="#f3e7c2" opacity="0.65" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="hall-container">
+    <!-- 顶部庄重题额 -->
+    <header class="hall-header">
+      <div class="header-rule" aria-hidden="true">
+        <span class="rule-line"></span>
+        <span class="rule-diamond"></span>
+        <span class="rule-line"></span>
+      </div>
+      <h1 id="site-title" class="site-title">张伟城赛博灵堂</h1>
+      <p class="site-subtitle">电子纪念馆 · 赛博彼岸常驻席位</p>
+    </header>
+
+    <!-- 横批 -->
+    <section class="sanctuary" aria-label="灵堂主祭台">
+      <div class="couplet-banner-wrap">
+        <div class="couplet-top-plaque">
+          <span class="plaque-nail" aria-hidden="true"></span>
+          <span id="couplet-top" class="couplet-top-text">永不超生</span>
+          <span class="plaque-nail" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <!-- 移动端挽联横幅（桌面端隐藏） -->
+      <div class="mobile-couplets" aria-label="电子挽联">
+        <div class="mobile-couplet-item">
+          <span class="couplet-label">上联</span>
+          <span id="mobile-couplet-left">死轻于鸿毛</span>
+        </div>
+        <div class="mobile-couplet-divider" aria-hidden="true">◆</div>
+        <div class="mobile-couplet-item">
+          <span class="couplet-label">下联</span>
+          <span id="mobile-couplet-right">生活的像狗</span>
+        </div>
+      </div>
+
+      <!-- 主灵位区：左联 | 相框+蜡烛+菊花 | 右联 -->
+      <div class="altar-stage">
+        <!-- 桌面端右/左竖排挽联（按视觉顺序：左放上联，右放下联，直观易读） -->
+        <aside class="couplet-scroll couplet-left" aria-label="上联">
+          <span class="scroll-roller roller-top" aria-hidden="true"></span>
+          <p id="couplet-left" class="couplet-vertical">死轻于鸿毛</p>
+          <span class="scroll-roller roller-bottom" aria-hidden="true"></span>
+        </aside>
+
+        <!-- 中央遗像与供奉 -->
+        <div class="portrait-center">
+          <div class="frame-ensemble">
+            <!-- 左侧白菊与电子蜡烛 -->
+            <div class="side-offering offering-left" aria-hidden="true">
+              <div class="chrysanthemum-cluster">
+                <svg class="chrysanthemum-svg flower-main"><use href="#chrysanthemum" /></svg>
+                <svg class="chrysanthemum-svg flower-sub"><use href="#chrysanthemum" /></svg>
+              </div>
+              <div class="candle">
+                <div class="candle-halo"></div>
+                <div class="candle-flame">
+                  <span class="flame-outer"></span>
+                  <span class="flame-inner"></span>
+                </div>
+                <div class="candle-wick"></div>
+                <div class="candle-body">
+                  <span class="wax-drip drip-1"></span>
+                  <span class="wax-drip drip-2"></span>
+                </div>
+                <div class="candle-holder"></div>
+              </div>
+            </div>
+
+            <!-- 黑金雕花相框 -->
+            <div class="portrait-frame-outer" id="portrait-frame">
+              <!-- 黑纱角饰（传统哀思丝带） -->
+              <span class="mourning-ribbon ribbon-left" aria-hidden="true"></span>
+              <span class="mourning-ribbon ribbon-right" aria-hidden="true"></span>
+
+              <!-- 四个回纹雕花角饰 -->
+              <svg class="frame-corner corner-tl" aria-hidden="true"><use href="#corner-fret" /></svg>
+              <svg class="frame-corner corner-tr" aria-hidden="true"><use href="#corner-fret" /></svg>
+              <svg class="frame-corner corner-bl" aria-hidden="true"><use href="#corner-fret" /></svg>
+              <svg class="frame-corner corner-br" aria-hidden="true"><use href="#corner-fret" /></svg>
+
+              <div class="portrait-frame-inner">
+                <div class="portrait-mat">
+                  <div class="portrait-viewport">
+                    <img
+                      id="portrait-img"
+                      class="portrait-img"
+                      src="/portrait.jpg"
+                      alt="张伟城黑白纪念遗像"
+                      decoding="async"
+                    />
+                    <div class="portrait-vignette" aria-hidden="true"></div>
+                    <div class="portrait-sheen" aria-hidden="true"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧白菊与电子蜡烛 -->
+            <div class="side-offering offering-right" aria-hidden="true">
+              <div class="chrysanthemum-cluster">
+                <svg class="chrysanthemum-svg flower-main"><use href="#chrysanthemum" /></svg>
+                <svg class="chrysanthemum-svg flower-sub"><use href="#chrysanthemum" /></svg>
+              </div>
+              <div class="candle candle-alt">
+                <div class="candle-halo"></div>
+                <div class="candle-flame">
+                  <span class="flame-outer"></span>
+                  <span class="flame-inner"></span>
+                </div>
+                <div class="candle-wick"></div>
+                <div class="candle-body">
+                  <span class="wax-drip drip-1"></span>
+                  <span class="wax-drip drip-2"></span>
+                </div>
+                <div class="candle-holder"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 照片下方铭牌 -->
+          <div class="nameplate">
+            <div class="nameplate-border">
+              <p class="nameplate-primary">
+                <span id="plaque-name" class="plaque-name">张伟城</span> <span id="plaque-tag" class="plaque-tag">死的猥琐</span>
+              </p>
+              <p id="plaque-dates" class="nameplate-dates">2026年12月26号已死，不用怀念</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="couplet-scroll couplet-right" aria-label="下联">
+          <span class="scroll-roller roller-top" aria-hidden="true"></span>
+          <p id="couplet-right" class="couplet-vertical">生活的像狗</p>
+          <span class="scroll-roller roller-bottom" aria-hidden="true"></span>
+        </aside>
+      </div>
+
+      <!-- 供桌与香炉互动区 -->
+      <div class="altar-table">
+        <div class="altar-surface" aria-hidden="true"></div>
+
+        <!-- 香炉 + 动态插香 + 烟雾 + 飘字层 -->
+        <div class="censer-stage" id="censer-stage">
+          <div class="floating-layer" id="floating-layer" aria-hidden="true"></div>
+          <div class="petal-layer" id="petal-layer" aria-hidden="true"></div>
+
+          <!-- 电子香（默认常驻 1 炷微光香，点击后依次点燃至 3 炷并加强青烟） -->
+          <div class="incense-sticks" id="incense-sticks" aria-hidden="true">
+            <div class="stick stick-1" data-lit="true">
+              <span class="smoke-plume smoke-a"></span>
+              <span class="smoke-plume smoke-b"></span>
+              <span class="ember"></span>
+              <span class="stick-ash"></span>
+              <span class="stick-body"></span>
+            </div>
+            <div class="stick stick-2" data-lit="false">
+              <span class="smoke-plume smoke-a"></span>
+              <span class="smoke-plume smoke-b"></span>
+              <span class="ember"></span>
+              <span class="stick-ash"></span>
+              <span class="stick-body"></span>
+            </div>
+            <div class="stick stick-3" data-lit="false">
+              <span class="smoke-plume smoke-a"></span>
+              <span class="smoke-plume smoke-b"></span>
+              <span class="ember"></span>
+              <span class="stick-ash"></span>
+              <span class="stick-body"></span>
+            </div>
+          </div>
+
+          <!-- 中式三足铜香炉 SVG -->
+          <svg class="censer-svg" viewBox="0 0 260 120" width="260" height="120" role="img" aria-label="中式铜香炉">
+            <defs>
+              <linearGradient id="bronzeBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2a2217" />
+                <stop offset="22%" stop-color="#5d4b2d" />
+                <stop offset="48%" stop-color="#8b6f40" />
+                <stop offset="72%" stop-color="#4e3f27" />
+                <stop offset="100%" stop-color="#241d14" />
+              </linearGradient>
+              <linearGradient id="bronzeRim" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#d5b87c" />
+                <stop offset="50%" stop-color="#8a6d3c" />
+                <stop offset="100%" stop-color="#3c2f1b" />
+              </linearGradient>
+              <radialGradient id="ashGrad" cx="50%" cy="55%" r="55%">
+                <stop offset="0%" stop-color="#8a8377" />
+                <stop offset="65%" stop-color="#514b43" />
+                <stop offset="100%" stop-color="#2e2a24" />
+              </radialGradient>
+            </defs>
+            <!-- 炉底阴影 -->
+            <ellipse cx="130" cy="110" rx="82" ry="7" fill="#000" opacity="0.58" />
+            <!-- 三足 -->
+            <path d="M78 82 L68 106 Q72 110 78 108 L92 84 Z" fill="url(#bronzeBody)" stroke="#1e170e" stroke-width="1" />
+            <path d="M182 82 L192 106 Q188 110 182 108 L168 84 Z" fill="url(#bronzeBody)" stroke="#1e170e" stroke-width="1" />
+            <path d="M121 86 L124 108 Q130 112 136 108 L139 86 Z" fill="url(#bronzeBody)" stroke="#1e170e" stroke-width="1" />
+            <!-- 双耳 -->
+            <path d="M58 46 C34 42, 30 68, 56 70" fill="none" stroke="url(#bronzeRim)" stroke-width="8" stroke-linecap="round" />
+            <path d="M58 46 C34 42, 30 68, 56 70" fill="none" stroke="#1e170e" stroke-width="1.2" opacity="0.5" />
+            <path d="M202 46 C226 42, 230 68, 204 70" fill="none" stroke="url(#bronzeRim)" stroke-width="8" stroke-linecap="round" />
+            <path d="M202 46 C226 42, 230 68, 204 70" fill="none" stroke="#1e170e" stroke-width="1.2" opacity="0.5" />
+            <!-- 香炉主体 -->
+            <path d="M56 38 C52 72, 74 90, 130 90 C186 90, 208 72, 204 38 Z" fill="url(#bronzeBody)" stroke="#c9a96e" stroke-opacity="0.32" stroke-width="1" />
+            <!-- 炉身弦纹 -->
+            <path d="M62 54 Q130 62 198 54" fill="none" stroke="#c9a96e" stroke-opacity="0.35" stroke-width="1.4" />
+            <path d="M74 74 Q130 81 186 74" fill="none" stroke="#c9a96e" stroke-opacity="0.22" stroke-width="1" />
+            <!-- 奠字铭章 -->
+            <circle cx="130" cy="64" r="14" fill="#231c13" stroke="#c9a96e" stroke-opacity="0.58" stroke-width="1.2" />
+            <text x="130" y="70" text-anchor="middle" fill="#dfc289" font-size="16" font-family="Noto Serif SC, STSong, serif" font-weight="600">奠</text>
+            <!-- 炉口与香灰 -->
+            <ellipse cx="130" cy="37" rx="76" ry="12" fill="url(#bronzeRim)" />
+            <ellipse cx="130" cy="36" rx="68" ry="8.5" fill="#1b1712" />
+            <path d="M72 37 Q130 22 188 37 Q130 43 72 37 Z" fill="url(#ashGrad)" />
+          </svg>
+        </div>
+
+        <!-- 实时统计数字 -->
+        <div class="stats-readout" aria-live="polite">
+          <p class="stat-main">
+            已有 <strong id="incense-count" class="stat-number">—</strong> 炷香火汇入赛博彼岸
+          </p>
+          <p class="stat-sub">
+            白菊 <span id="flower-count">—</span> 朵
+            <span class="stat-dot" aria-hidden="true">·</span>
+            电子磕头 <span id="kowtow-count">—</span> 次
+          </p>
+        </div>
+
+        <!-- 互动按钮 -->
+        <div class="ritual-actions">
+          <button id="btn-incense" class="btn btn-primary" type="button">
+            <span class="btn-glyph" aria-hidden="true">香</span>
+            <span>敬上一炷香</span>
+          </button>
+          <button id="btn-flower" class="btn btn-secondary" type="button">
+            <span class="btn-glyph" aria-hidden="true">菊</span>
+            <span>献上白菊</span>
+          </button>
+          <button id="btn-kowtow" class="btn btn-secondary" type="button">
+            <span class="btn-glyph" aria-hidden="true">礼</span>
+            <span>电子磕头</span>
+          </button>
+        </div>
+
+        <p id="ritual-feedback" class="ritual-feedback" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 章节分隔 -->
+    <div class="section-divider" aria-hidden="true">
+      <span class="rule-line"></span>
+      <span class="divider-symbol">吊唁簿</span>
+      <span class="rule-line"></span>
+    </div>
+
+    <!-- 追思留言墙 -->
+    <section class="guestbook-section" aria-labelledby="guestbook-heading">
+      <header class="guestbook-header">
+        <h2 id="guestbook-heading" class="guestbook-title">赛博吊唁簿</h2>
+        <p class="guestbook-desc">有话趁热说，兄弟们在评论区送最后一程</p>
+      </header>
+
+      <form id="message-form" class="message-form" novalidate>
+        <div class="form-row">
+          <label for="input-nickname" class="form-label">吊唁人昵称 <span class="optional-tag">选填</span></label>
+          <input
+            id="input-nickname"
+            name="nickname"
+            type="text"
+            class="form-input"
+            maxlength="24"
+            placeholder="匿名好兄弟"
+            autocomplete="nickname"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="label-between">
+            <label for="input-content" class="form-label">追思留言 <span class="required-tag">必填</span></label>
+            <span id="char-counter" class="char-counter">0 / 200</span>
+          </div>
+          <textarea
+            id="input-content"
+            name="content"
+            class="form-textarea"
+            rows="3"
+            maxlength="200"
+            placeholder="写下想对他说的话（支持真诚缅怀，也支持适度整活）……"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-footer">
+          <p id="form-notice" class="form-notice" role="status" aria-live="polite"></p>
+          <button id="btn-submit-message" class="btn btn-primary btn-submit" type="submit">
+            <span>落笔吊唁</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="messages-toolbar">
+        <span class="messages-count">共 <strong id="messages-total">0</strong> 条吊唁记录</span>
+      </div>
+
+      <ul id="messages-list" class="messages-list" aria-live="polite">
+        <!-- JS 动态渲染 -->
+      </ul>
+
+      <div id="messages-empty" class="messages-empty" hidden>
+        暂无人落笔，快来留下第一句赛博悼词吧。
+      </div>
+
+      <div class="load-more-wrap">
+        <button id="btn-load-more" class="btn btn-ghost" type="button" hidden>
+          加载更多吊唁
+        </button>
+      </div>
+    </section>
+
+    <footer class="hall-footer">
+      <p class="footer-note">本站点纯属朋友间整活娱乐 · 愿彼此长命百岁、笑口常开</p>
+    </footer>
+  </main>
+
+  <script src="/config.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

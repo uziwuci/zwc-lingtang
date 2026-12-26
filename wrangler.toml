@@ -1,0 +1,11 @@
+# Cloudflare Pages + Functions + D1 配置示例
+# 部署前请将 database_id 替换为你通过 `npx wrangler d1 create cyber-memorial-db` 创建的真实 ID
+
+name = "cyber-memorial"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cyber-memorial-db"
+database_id = "00000000-0000-0000-0000-000000000000"

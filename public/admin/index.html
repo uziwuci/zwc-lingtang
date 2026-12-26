@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230c0c0c' stroke='%23c9a96e' stroke-width='3'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' fill='%23e4c992' font-family='serif'%3E%E5%A5%A0%3C/text%3E%3C/svg%3E" />
+  <title>管理后台 · 赛博灵堂</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <div class="admin-shell">
+    <!-- 登录视图 -->
+    <section id="login-view" class="login-view" hidden>
+      <div class="login-card">
+        <div class="brand-mark">
+          <span class="rule-line"></span>
+          <span class="rule-diamond"></span>
+          <span class="rule-line"></span>
+        </div>
+        <h1 class="login-title">赛博灵堂 · 管理后台</h1>
+        <p class="login-subtitle">请输入 Cloudflare Pages 环境变量中配置的管理员密码</p>
+
+        <form id="login-form" class="login-form" novalidate>
+          <label for="login-password" class="field-label">管理密码</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            class="field-input"
+            placeholder="请输入 ADMIN_PASSWORD"
+            autocomplete="current-password"
+            required
+          />
+          <p id="login-error" class="form-msg is-error" role="alert" hidden></p>
+          <button id="btn-login" class="btn btn-primary btn-block" type="submit">验证进入</button>
+        </form>
+
+        <a href="/" class="back-link">返回前台纪念馆</a>
+      </div>
+    </section>
+
+    <!-- 控制台视图 -->
+    <div id="dashboard-view" class="dashboard-view" hidden>
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="topbar-title">赛博灵堂 · 管理控制台</h1>
+          <span id="session-meta" class="session-meta">已通过服务端验证</span>
+        </div>
+        <div class="topbar-actions">
+          <a href="/" class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">查看前台</a>
+          <button id="btn-refresh-all" class="btn btn-ghost btn-sm" type="button">刷新数据</button>
+          <button id="btn-logout" class="btn btn-secondary btn-sm" type="button">退出登录</button>
+        </div>
+      </header>
+
+      <div id="toast-bar" class="toast-bar" role="status" aria-live="polite" hidden></div>
+
+      <main class="dashboard-grid">
+        <!-- 统计概览与修改 -->
+        <section class="panel" aria-labelledby="stats-heading">
+          <div class="panel-header">
+            <h2 id="stats-heading" class="panel-title">香火统计与调整</h2>
+            <button id="btn-reset-stats" class="btn btn-danger btn-sm" type="button">一键清零全部统计</button>
+          </div>
+
+          <div class="stats-kpi-row">
+            <div class="kpi-card">
+              <span class="kpi-label">累计上香</span>
+              <strong id="kpi-incense" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">累计白菊</span>
+              <strong id="kpi-flower" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">电子磕头</span>
+              <strong id="kpi-kowtow" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">待审核留言</span>
+              <strong id="kpi-pending" class="kpi-value kpi-accent">0</strong>
+            </div>
+          </div>
+
+          <form id="stats-form" class="inline-stats-form">
+            <div class="field-group">
+              <label for="stat-input-incense" class="field-label">上香总数</label>
+              <input id="stat-input-incense" type="number" min="0" max="999999999" class="field-input" />
+            </div>
+            <div class="field-group">
+              <label for="stat-input-flower" class="field-label">白菊数量</label>
+              <input id="stat-input-flower" type="number" min="0" max="999999999" class="field-input" />
+            </div>
+            <div class="field-group">
+              <label for="stat-input-kowtow" class="field-label">磕头次数</label>
+              <input id="stat-input-kowtow" type="number" min="0" max="999999999" class="field-input" />
+            </div>
+            <div class="field-group field-submit">
+              <button id="btn-save-stats" class="btn btn-primary" type="submit">保存修改</button>
+              <button id="btn-reset-incense" class="btn btn-ghost" type="button">仅清零上香</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 审核模式与屏蔽词管理 -->
+        <section class="panel" aria-labelledby="settings-heading">
+          <div class="panel-header">
+            <h2 id="settings-heading" class="panel-title">审核模式与屏蔽词</h2>
+          </div>
+
+          <div class="settings-switches">
+            <div class="switch-card">
+              <div>
+                <h3 class="switch-title">留言审核模式</h3>
+                <p id="mode-desc" class="switch-desc">当前：直接发布（访客留言立即展示）</p>
+              </div>
+              <div class="segmented" role="group" aria-label="留言审核模式">
+                <button id="mode-direct" type="button" class="seg-btn" data-mode="direct">直接发布</button>
+                <button id="mode-review" type="button" class="seg-btn" data-mode="review">先审后发</button>
+              </div>
+            </div>
+
+            <div class="switch-card">
+              <div>
+                <h3 class="switch-title">屏蔽词命中策略</h3>
+                <p id="blocked-action-desc" class="switch-desc">当前：直接拦截（不入库，提示敏感词）</p>
+              </div>
+              <div class="segmented" role="group" aria-label="屏蔽词命中策略">
+                <button id="action-reject" type="button" class="seg-btn" data-action="reject">自动拦截</button>
+                <button id="action-review" type="button" class="seg-btn" data-action="review">转入待审核</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="blocked-words-box">
+            <h3 class="sub-title">自定义屏蔽词（<span id="blocked-count">0</span>）</h3>
+            <form id="blocked-word-form" class="add-word-form">
+              <input
+                id="input-blocked-word"
+                type="text"
+                class="field-input"
+                maxlength="40"
+                placeholder="输入屏蔽词后点击添加或回车……"
+              />
+              <button id="btn-add-word" class="btn btn-primary" type="submit">添加</button>
+            </form>
+            <ul id="blocked-words-list" class="words-list">
+              <!-- 动态渲染 -->
+            </ul>
+            <p id="blocked-empty" class="empty-hint" hidden>当前未设置屏蔽词。</p>
+          </div>
+        </section>
+
+        <!-- 留言管理 -->
+        <section class="panel" aria-labelledby="messages-heading">
+          <div class="panel-header">
+            <h2 id="messages-heading" class="panel-title">吊唁留言管理</h2>
+            <div class="search-wrap">
+              <input id="search-messages" type="search" class="field-input search-input" placeholder="搜索昵称或内容……" />
+              <button id="btn-search-messages" class="btn btn-ghost btn-sm" type="button">搜索</button>
+            </div>
+          </div>
+
+          <div class="filter-tabs" role="tablist" aria-label="留言状态筛选">
+            <button type="button" class="tab-btn is-active" data-status="all">
+              全部 (<span id="count-all">0</span>)
+            </button>
+            <button type="button" class="tab-btn" data-status="approved">
+              已展示 (<span id="count-approved">0</span>)
+            </button>
+            <button type="button" class="tab-btn" data-status="pending">
+              待审核 (<span id="count-pending">0</span>)
+            </button>
+            <button type="button" class="tab-btn" data-status="hidden">
+              已隐藏 (<span id="count-hidden">0</span>)
+            </button>
+          </div>
+
+          <ul id="admin-messages-list" class="admin-messages-list">
+            <!-- 动态渲染 -->
+          </ul>
+          <p id="admin-messages-empty" class="empty-hint" hidden>当前筛选下暂无留言记录。</p>
+
+          <div class="pagination-row">
+            <span id="pagination-info" class="pagination-info">第 1 页</span>
+            <div class="pagination-btns">
+              <button id="btn-prev-page" class="btn btn-ghost btn-sm" type="button" disabled>上一页</button>
+              <button id="btn-next-page" class="btn btn-ghost btn-sm" type="button" disabled>下一页</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

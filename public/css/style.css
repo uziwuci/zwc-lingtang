@@ -1,0 +1,1462 @@
+:root {
+  --bg-obsidian: #0c0c0c;
+  --bg-sanctuary: #141312;
+  --bg-surface: #181715;
+  --bg-elevated: #201e1a;
+  --gold-primary: #c9a96e;
+  --gold-bright: #e4c992;
+  --gold-muted: #8a7349;
+  --gold-line: rgba(201, 169, 110, 0.28);
+  --gold-line-strong: rgba(201, 169, 110, 0.56);
+  --text-ivory: #eae4d8;
+  --text-parchment: #cfc6b5;
+  --text-ash: #978f82;
+  --text-dim: #6f695f;
+  --ember-core: #fff0b8;
+  --ember-glow: #ff7a2b;
+  --danger-muted: #c87b6f;
+  --success-muted: #a6b98b;
+
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'NSimSun', Georgia, serif;
+  --portrait-scale: 1.52;
+  --portrait-offset-x: 16%;
+  --portrait-offset-y: 6%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-obsidian);
+  color: var(--text-ivory);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 18%, rgba(201, 169, 110, 0.085), transparent 68%),
+    radial-gradient(ellipse 100% 60% at 50% 0%, #1c1914 0%, #100f0e 48%, #0c0c0c 100%);
+  color: var(--text-ivory);
+  position: relative;
+  overflow-x: hidden;
+  line-height: 1.65;
+}
+
+/* 背景飘落纸钱画布与质感叠加 */
+#ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.vignette-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 42%, transparent 38%, rgba(0, 0, 0, 0.62) 100%);
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* 右上角 BGM 按钮 */
+.bgm-control {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.bgm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid var(--gold-line-strong);
+  border-radius: 2px;
+  background: rgba(18, 17, 15, 0.86);
+  backdrop-filter: blur(8px);
+  color: var(--gold-primary);
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.bgm-btn:hover {
+  background: rgba(34, 30, 23, 0.94);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.bgm-btn:focus-visible {
+  outline: 1px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+.bgm-btn .bgm-icon-playing {
+  display: none;
+}
+
+.bgm-btn[aria-pressed='true'] {
+  color: var(--gold-bright);
+  border-color: var(--gold-bright);
+  background: rgba(42, 34, 21, 0.9);
+}
+
+.bgm-btn[aria-pressed='true'] .bgm-icon-muted {
+  display: none;
+}
+
+.bgm-btn[aria-pressed='true'] .bgm-icon-playing {
+  display: block;
+  animation: pulseAudio 2.2s ease-in-out infinite;
+}
+
+@keyframes pulseAudio {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.bgm-hint {
+  margin: 0;
+  max-width: 240px;
+  padding: 6px 10px;
+  background: rgba(18, 16, 14, 0.94);
+  border: 1px solid var(--gold-line);
+  color: var(--text-parchment);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  text-align: right;
+  border-radius: 2px;
+}
+
+/* 主容器 */
+.hall-container {
+  position: relative;
+  z-index: 2;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 46px 20px 64px;
+}
+
+/* 顶部题额 */
+.hall-header {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.header-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  opacity: 0.85;
+}
+
+.rule-line {
+  height: 1px;
+  width: min(140px, 24vw);
+  background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+}
+
+.rule-diamond {
+  width: 7px;
+  height: 7px;
+  background: var(--gold-primary);
+  transform: rotate(45deg);
+}
+
+.site-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--gold-primary);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+}
+
+.site-subtitle {
+  margin: 8px 0 0;
+  font-size: 0.86rem;
+  letter-spacing: 0.28em;
+  color: var(--text-ash);
+}
+
+/* 祭台整体 */
+.sanctuary {
+  position: relative;
+  transition: transform 0.28s ease;
+}
+
+.sanctuary.is-kowtowing {
+  animation: kowtowBow 0.9s cubic-bezier(0.32, 0.04, 0.2, 1);
+}
+
+@keyframes kowtowBow {
+  0% { transform: translateY(0) scale(1); }
+  26% { transform: translateY(14px) scale(0.985); }
+  48% { transform: translateY(6px) scale(0.992); }
+  68% { transform: translateY(12px) scale(0.988); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* 横批牌匾 */
+.couplet-banner-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.couplet-top-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 30px;
+  background: linear-gradient(180deg, #1d1a16 0%, #12100e 100%);
+  border: 1px solid var(--gold-line-strong);
+  box-shadow:
+    inset 0 0 0 3px #12100e,
+    inset 0 0 0 4px rgba(201, 169, 110, 0.34),
+    0 12px 30px rgba(0, 0, 0, 0.65);
+  position: relative;
+}
+
+.couplet-top-text {
+  font-size: clamp(1.2rem, 2.8vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: 0.36em;
+  padding-left: 0.36em;
+  color: var(--gold-bright);
+}
+
+.plaque-nail {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f0daa8, #70582e);
+  flex-shrink: 0;
+}
+
+/* 移动端挽联条 */
+.mobile-couplets {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 22px;
+  padding: 10px 16px;
+  max-width: 440px;
+  background: linear-gradient(180deg, rgba(24, 22, 19, 0.92), rgba(16, 15, 13, 0.94));
+  border-top: 1px solid var(--gold-line);
+  border-bottom: 1px solid var(--gold-line);
+}
+
+.mobile-couplet-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--gold-bright);
+}
+
+.couplet-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: var(--text-ash);
+  font-weight: 400;
+}
+
+.mobile-couplet-divider {
+  color: var(--gold-muted);
+  font-size: 0.68rem;
+}
+
+/* 桌面端灵台三栏 */
+.altar-stage {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 112px;
+  align-items: center;
+  gap: 20px;
+}
+
+/* 竖排电子挽联 */
+.couplet-scroll {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 78px;
+  padding: 20px 0;
+  background: linear-gradient(180deg, #1a1815 0%, #11100e 50%, #181613 100%);
+  border-left: 1px solid var(--gold-line-strong);
+  border-right: 1px solid var(--gold-line-strong);
+  box-shadow:
+    inset 0 0 0 4px #12110f,
+    inset 0 0 0 5px rgba(201, 169, 110, 0.25),
+    0 18px 38px rgba(0, 0, 0, 0.68);
+  position: relative;
+}
+
+.scroll-roller {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  height: 11px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #4b3d24 0%, #c9a96e 35%, #5c492a 75%, #231b10 100%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.72);
+}
+
+.roller-top {
+  top: -6px;
+}
+
+.roller-bottom {
+  bottom: -6px;
+}
+
+.couplet-vertical {
+  margin: 0;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  line-height: 1.2;
+  color: var(--gold-bright);
+  padding: 18px 0 6px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+}
+
+/* 中央相框 + 白菊 + 蜡烛 */
+.portrait-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.frame-ensemble {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 28px;
+  width: 100%;
+}
+
+/* 两侧供奉（菊花 + 电子蜡烛） */
+.side-offering {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 82px;
+  padding-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.chrysanthemum-cluster {
+  position: relative;
+  width: 72px;
+  height: 76px;
+}
+
+.chrysanthemum-svg {
+  position: absolute;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+}
+
+.flower-main {
+  width: 60px;
+  height: 60px;
+  top: 0;
+  left: 6px;
+  animation: gentleSway 7s ease-in-out infinite;
+}
+
+.flower-sub {
+  width: 38px;
+  height: 38px;
+  bottom: 0;
+  left: 0;
+  opacity: 0.86;
+  animation: gentleSway 8.4s ease-in-out infinite reverse;
+}
+
+.offering-right .flower-sub {
+  left: auto;
+  right: 0;
+}
+
+@keyframes gentleSway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+/* 电子长明烛 */
+.candle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 44px;
+}
+
+.candle-halo {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  width: 88px;
+  height: 88px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 191, 92, 0.34) 0%, rgba(255, 134, 42, 0.12) 42%, transparent 72%);
+  pointer-events: none;
+  animation: haloFlicker 3.2s ease-in-out infinite;
+}
+
+.candle-alt .candle-halo {
+  animation-delay: -1.4s;
+}
+
+@keyframes haloFlicker {
+  0%, 100% { opacity: 0.88; transform: translateX(-50%) scale(1); }
+  25% { opacity: 0.72; transform: translateX(-50%) scale(0.95); }
+  55% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+  80% { opacity: 0.8; transform: translateX(-50%) scale(0.98); }
+}
+
+.candle-flame {
+  position: relative;
+  width: 14px;
+  height: 26px;
+  margin-bottom: -2px;
+  transform-origin: center bottom;
+  animation: flameFlicker 1.9s ease-in-out infinite;
+  z-index: 2;
+}
+
+.candle-alt .candle-flame {
+  animation-duration: 2.25s;
+  animation-delay: -0.7s;
+}
+
+@keyframes flameFlicker {
+  0%, 100% { transform: scaleY(1) skewX(0deg); }
+  20% { transform: scaleY(1.08) skewX(-3deg); }
+  45% { transform: scaleY(0.93) skewX(2.5deg); }
+  70% { transform: scaleY(1.06) skewX(1.5deg); }
+  88% { transform: scaleY(0.96) skewX(-2deg); }
+}
+
+.flame-outer {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 72%, #ffd773 0%, #f58a2d 55%, rgba(212, 81, 20, 0) 90%);
+  border-radius: 50% 50% 42% 42% / 72% 72% 28% 28%;
+  filter: blur(0.3px);
+}
+
+.flame-inner {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 6px;
+  height: 12px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 70%, #ffffff 0%, #ffe699 65%, transparent 100%);
+  border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%;
+}
+
+.candle-wick {
+  width: 2px;
+  height: 6px;
+  background: #241f1c;
+  z-index: 1;
+}
+
+.candle-body {
+  position: relative;
+  width: 22px;
+  height: 54px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(90deg, #9d927f 0%, #ebe2cf 35%, #d6cbb5 70%, #7d7362 100%);
+  box-shadow: inset 0 6px 10px rgba(255, 198, 108, 0.25);
+}
+
+.wax-drip {
+  position: absolute;
+  top: 2px;
+  width: 4px;
+  border-radius: 0 0 3px 3px;
+  background: rgba(235, 226, 207, 0.85);
+}
+
+.drip-1 {
+  left: 4px;
+  height: 14px;
+}
+
+.drip-2 {
+  right: 5px;
+  height: 9px;
+}
+
+.candle-holder {
+  width: 42px;
+  height: 9px;
+  margin-top: -1px;
+  border-radius: 2px 2px 6px 6px;
+  background: linear-gradient(180deg, #c9a96e 0%, #6d552c 65%, #302514 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.78);
+}
+
+/* 黑金雕花相框 */
+.portrait-frame-outer {
+  position: relative;
+  width: min(300px, 72vw);
+  padding: 15px;
+  background: linear-gradient(145deg, #211d16 0%, #0e0d0b 45%, #1d1912 100%);
+  border: 2px solid var(--gold-primary);
+  box-shadow:
+    inset 0 0 0 2px #0b0a09,
+    inset 0 0 0 4px rgba(201, 169, 110, 0.45),
+    0 24px 56px rgba(0, 0, 0, 0.85),
+    0 0 48px rgba(201, 169, 110, 0.08);
+  flex-shrink: 0;
+}
+
+/* 顶部左右黑纱哀带 */
+.mourning-ribbon {
+  position: absolute;
+  top: -1px;
+  width: 44px;
+  height: 12px;
+  background: linear-gradient(180deg, #060606, #1b1b1b);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.ribbon-left {
+  left: -8px;
+  transform: rotate(-38deg);
+  transform-origin: top right;
+}
+
+.ribbon-right {
+  right: -8px;
+  transform: rotate(38deg);
+  transform-origin: top left;
+}
+
+/* 四角回纹 */
+.frame-corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  color: var(--gold-primary);
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+}
+
+.corner-tl { top: 4px; left: 4px; }
+.corner-tr { top: 4px; right: 4px; transform: scaleX(-1); }
+.corner-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+.corner-br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+
+.portrait-frame-inner {
+  padding: 6px;
+  border: 1px solid rgba(201, 169, 110, 0.5);
+  background: #141311;
+}
+
+.portrait-mat {
+  padding: 10px;
+  background:
+    radial-gradient(circle at 50% 50%, #201f1d 0%, #141312 100%);
+  border: 1px solid rgba(234, 228, 216, 0.14);
+}
+
+.portrait-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #0d0d0d;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9);
+}
+
+.portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  filter: grayscale(100%) contrast(1.15) brightness(0.94);
+  transform: scale(var(--portrait-scale)) translate(var(--portrait-offset-x), var(--portrait-offset-y));
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.portrait-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 72% at 50% 46%, transparent 48%, rgba(0, 0, 0, 0.58) 88%, rgba(0, 0, 0, 0.85) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, transparent 18%, transparent 78%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.portrait-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0%, transparent 34%, transparent 100%);
+}
+
+/* 照片下方铭牌 */
+.nameplate {
+  margin-top: 22px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+}
+
+.nameplate-border {
+  padding: 12px 22px;
+  background: linear-gradient(180deg, rgba(24, 22, 18, 0.92), rgba(14, 13, 11, 0.96));
+  border: 1px solid var(--gold-line-strong);
+  box-shadow:
+    inset 0 0 0 3px #12100e,
+    inset 0 0 0 4px rgba(201, 169, 110, 0.22),
+    0 12px 28px rgba(0, 0, 0, 0.65);
+}
+
+.nameplate-primary {
+  margin: 0;
+  font-size: clamp(1.08rem, 2.2vw, 1.32rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold-bright);
+}
+
+.plaque-name {
+  margin-right: 0.35em;
+}
+
+.plaque-tag {
+  color: var(--text-ivory);
+  font-weight: 600;
+}
+
+.nameplate-dates {
+  margin: 6px 0 0;
+  font-size: clamp(0.84rem, 1.8vw, 0.95rem);
+  letter-spacing: 0.09em;
+  color: var(--text-parchment);
+}
+
+/* 供桌与香炉区 */
+.altar-table {
+  position: relative;
+  margin-top: 28px;
+  padding: 10px 16px 34px;
+  text-align: center;
+}
+
+.altar-surface {
+  position: absolute;
+  top: 98px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, 96%);
+  height: 18px;
+  border-top: 1px solid var(--gold-line-strong);
+  border-bottom: 1px solid rgba(201, 169, 110, 0.14);
+  background: linear-gradient(180deg, rgba(35, 30, 23, 0.9), rgba(12, 11, 10, 0.2));
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.censer-stage {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 280px;
+  height: 188px;
+  margin: 0 auto;
+  z-index: 2;
+}
+
+.censer-svg {
+  position: relative;
+  z-index: 3;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.85));
+}
+
+/* 电子香 */
+.incense-sticks {
+  position: relative;
+  z-index: 2;
+  width: 120px;
+  height: 68px;
+  margin-bottom: -44px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18px;
+}
+
+.stick {
+  position: relative;
+  width: 4px;
+  height: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stick[data-lit='true'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.stick-1 { transform-origin: bottom center; rotate: -5deg; }
+.stick-2 { height: 74px; }
+.stick-3 { transform-origin: bottom center; rotate: 5deg; }
+
+.stick-body {
+  width: 3px;
+  flex: 1;
+  background: linear-gradient(90deg, #5a3c25, #8e623d, #442c1a);
+  border-radius: 1px;
+}
+
+.stick-ash {
+  width: 3.4px;
+  height: 9px;
+  background: linear-gradient(180deg, #aba395, #6c665d);
+  border-radius: 1px 1px 0 0;
+}
+
+.ember {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  margin-bottom: -1px;
+  background: radial-gradient(circle, #fff3c4 0%, #ff7a24 55%, #b82909 100%);
+  box-shadow: 0 0 8px 2px rgba(255, 108, 34, 0.85);
+  animation: emberPulse 1.5s ease-in-out infinite;
+}
+
+.stick[data-lit='true'].is-bursting .ember {
+  animation: emberBurst 0.65s ease-out;
+}
+
+@keyframes emberPulse {
+  0%, 100% { opacity: 0.78; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes emberBurst {
+  0% { transform: scale(1); box-shadow: 0 0 8px 2px rgba(255, 122, 43, 0.8); }
+  40% { transform: scale(2.1); box-shadow: 0 0 18px 6px rgba(255, 198, 92, 0.95); }
+  100% { transform: scale(1.1); box-shadow: 0 0 8px 2px rgba(255, 108, 34, 0.85); }
+}
+
+/* 青烟动效 */
+.smoke-plume {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  width: 14px;
+  height: 46px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, rgba(226, 222, 214, 0.24) 0%, rgba(190, 186, 178, 0.08) 55%, transparent 78%);
+  filter: blur(5px);
+  opacity: 0;
+  pointer-events: none;
+  animation: smokeRise 4.8s ease-out infinite;
+}
+
+.smoke-b {
+  animation-delay: -2.4s;
+  width: 18px;
+  margin-left: -9px;
+}
+
+.stick-2 .smoke-a { animation-delay: -1.1s; }
+.stick-3 .smoke-a { animation-delay: -3.2s; }
+
+@keyframes smokeRise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.55);
+  }
+  18% {
+    opacity: 0.72;
+  }
+  58% {
+    opacity: 0.42;
+    transform: translate(-10px, -54px) scale(1.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12px, -118px) scale(2.25);
+  }
+}
+
+.censer-stage.is-smoking-burst .smoke-plume {
+  animation-duration: 3.1s;
+}
+
+/* 飘字、火星与白菊花瓣层 */
+.floating-layer,
+.petal-layer {
+  position: absolute;
+  inset: -40px -60px 30px;
+  pointer-events: none;
+  z-index: 8;
+  overflow: visible;
+}
+
+.float-toast {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+  animation: toastFloat 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes toastFloat {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.92); }
+  18% { opacity: 1; transform: translate(-50%, -6px) scale(1.04); }
+  100% { opacity: 0; transform: translate(-50%, -74px) scale(1); }
+}
+
+.spark-dot {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3c0, #ff822e);
+  box-shadow: 0 0 8px rgba(255, 132, 40, 0.9);
+  animation: sparkFly 0.95s ease-out forwards;
+}
+
+@keyframes sparkFly {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+}
+
+.petal-particle {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 10px;
+  height: 18px;
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  background: linear-gradient(180deg, #f7f3eb, #cfc7b8);
+  opacity: 0;
+  animation: petalDrift 1.8s ease-out forwards;
+}
+
+@keyframes petalDrift {
+  0% { opacity: 0; transform: translate(0, 12px) rotate(0deg) scale(0.6); }
+  20% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1.05); }
+}
+
+/* 统计数字 */
+.stats-readout {
+  margin: 18px auto 22px;
+}
+
+.stat-main {
+  margin: 0;
+  font-size: clamp(1.02rem, 2.2vw, 1.2rem);
+  letter-spacing: 0.1em;
+  color: var(--text-ivory);
+}
+
+.stat-number {
+  display: inline-block;
+  padding: 0 6px;
+  font-size: 1.48em;
+  font-weight: 700;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.25s ease;
+}
+
+.stat-number.is-bumped {
+  animation: statBump 0.42s ease-out;
+}
+
+@keyframes statBump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.24); color: #fff0c2; }
+  100% { transform: scale(1); }
+}
+
+.stat-sub {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: var(--text-ash);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-dot {
+  margin: 0 8px;
+  color: var(--gold-muted);
+}
+
+/* 按钮体系 */
+.ritual-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 26px;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  letter-spacing: 0.14em;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.12s ease, opacity 0.22s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible {
+  outline: 1px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #322819 0%, #201a11 100%);
+  border: 1px solid var(--gold-primary);
+  color: var(--gold-bright);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(228, 201, 146, 0.24);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #433520 0%, #2a2115 100%);
+  border-color: var(--gold-bright);
+  color: #fff2cc;
+}
+
+.btn-secondary {
+  background: rgba(24, 22, 19, 0.85);
+  border: 1px solid var(--gold-line-strong);
+  color: var(--text-ivory);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(38, 34, 28, 0.95);
+  border-color: var(--gold-primary);
+  color: var(--gold-bright);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--gold-line);
+  color: var(--text-parchment);
+  padding: 10px 28px;
+  font-size: 0.9rem;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--gold-primary);
+  color: var(--gold-bright);
+  background: rgba(201, 169, 110, 0.06);
+}
+
+.btn-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 0.78rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  opacity: 0.86;
+  letter-spacing: 0;
+}
+
+.ritual-feedback {
+  margin: 12px auto 0;
+  min-height: 1.4em;
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  color: var(--text-ash);
+}
+
+.ritual-feedback.is-error {
+  color: var(--danger-muted);
+}
+
+/* 章节分隔符 */
+.section-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 42px auto 34px;
+  max-width: 760px;
+}
+
+.section-divider .rule-line {
+  width: 100%;
+  flex: 1;
+}
+
+.divider-symbol {
+  font-size: 0.86rem;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: var(--gold-muted);
+  white-space: nowrap;
+}
+
+/* 吊唁簿 */
+.guestbook-section {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.guestbook-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.guestbook-title {
+  margin: 0;
+  font-size: clamp(1.32rem, 2.8vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--gold-primary);
+}
+
+.guestbook-desc {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-ash);
+  letter-spacing: 0.08em;
+}
+
+.message-form {
+  background: linear-gradient(180deg, rgba(24, 22, 19, 0.92), rgba(17, 16, 14, 0.95));
+  border: 1px solid var(--gold-line);
+  padding: 24px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52);
+  margin-bottom: 28px;
+}
+
+.form-row + .form-row {
+  margin-top: 16px;
+}
+
+.label-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  color: var(--text-parchment);
+}
+
+.optional-tag,
+.required-tag {
+  margin-left: 6px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.required-tag {
+  color: var(--gold-muted);
+}
+
+.char-counter {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 7px;
+}
+
+.char-counter.is-near-limit {
+  color: var(--gold-primary);
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-ivory);
+  background: #0f0e0d;
+  border: 1px solid rgba(201, 169, 110, 0.24);
+  border-radius: 2px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: var(--text-dim);
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--gold-primary);
+  background: #141311;
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+.form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.form-notice {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-ash);
+  flex: 1 1 240px;
+}
+
+.form-notice.is-error {
+  color: var(--danger-muted);
+}
+
+.form-notice.is-success {
+  color: var(--success-muted);
+}
+
+.form-notice.is-pending {
+  color: var(--gold-bright);
+}
+
+.btn-submit {
+  padding: 10px 26px;
+}
+
+.messages-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(201, 169, 110, 0.16);
+  font-size: 0.86rem;
+  color: var(--text-ash);
+}
+
+.messages-count strong {
+  color: var(--gold-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.messages-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.message-item {
+  background: rgba(20, 19, 17, 0.86);
+  border: 1px solid rgba(201, 169, 110, 0.16);
+  padding: 16px 20px;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.message-item:hover {
+  border-color: rgba(201, 169, 110, 0.34);
+  background: rgba(25, 23, 20, 0.92);
+}
+
+.message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.message-author {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--gold-primary);
+  letter-spacing: 0.06em;
+}
+
+.message-time {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.message-content {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.72;
+  color: var(--text-ivory);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.messages-empty {
+  text-align: center;
+  padding: 36px 20px;
+  color: var(--text-dim);
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  border: 1px dashed rgba(201, 169, 110, 0.18);
+}
+
+.load-more-wrap {
+  text-align: center;
+  margin-top: 22px;
+}
+
+.hall-footer {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(201, 169, 110, 0.12);
+  text-align: center;
+}
+
+.footer-note {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+}
+
+/* 响应式适配 */
+@media (max-width: 959px) {
+  .hall-container {
+    padding: 66px 16px 52px;
+  }
+
+  .bgm-control {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+
+  .altar-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .couplet-scroll {
+    display: none;
+  }
+
+  .mobile-couplets {
+    display: flex;
+  }
+
+  .frame-ensemble {
+    gap: 14px;
+  }
+
+  .side-offering {
+    width: 48px;
+    gap: 12px;
+  }
+
+  .chrysanthemum-cluster {
+    width: 44px;
+    height: 48px;
+  }
+
+  .flower-main {
+    width: 38px;
+    height: 38px;
+    left: 3px;
+  }
+
+  .flower-sub {
+    width: 24px;
+    height: 24px;
+  }
+
+  .candle-body {
+    width: 16px;
+    height: 38px;
+  }
+
+  .candle-holder {
+    width: 30px;
+    height: 7px;
+  }
+
+  .portrait-frame-outer {
+    width: min(240px, 60vw);
+    padding: 11px;
+  }
+
+  .frame-corner {
+    width: 24px;
+    height: 24px;
+  }
+
+  .portrait-mat {
+    padding: 7px;
+  }
+}
+
+@media (max-width: 520px) {
+  .frame-ensemble {
+    gap: 10px;
+  }
+
+  .side-offering {
+    width: 38px;
+  }
+
+  .chrysanthemum-cluster {
+    width: 36px;
+    height: 40px;
+  }
+
+  .flower-main {
+    width: 32px;
+    height: 32px;
+  }
+
+  .flower-sub {
+    width: 20px;
+    height: 20px;
+  }
+
+  .portrait-frame-outer {
+    width: min(210px, 62vw);
+    padding: 9px;
+  }
+
+  .nameplate-border {
+    padding: 10px 14px;
+  }
+
+  .ritual-actions {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+
+  .message-form {
+    padding: 18px 16px;
+  }
+
+  .btn-submit {
+    width: 100%;
+  }
+
+  .form-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flower-main,
+  .flower-sub,
+  .candle-flame,
+  .candle-halo,
+  .smoke-plume,
+  .ember,
+  .bgm-btn[aria-pressed='true'] .bgm-icon-playing {
+    animation: none !important;
+  }
+}

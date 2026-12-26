@@ -1,0 +1,15 @@
+{
+  "name": "cyber-memorial",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "赛博灵堂 / 电子纪念馆（纯前端 + Cloudflare Pages Functions + D1）",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "db:init:local": "wrangler d1 execute cyber-memorial-db --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute cyber-memorial-db --remote --file=./schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^3.100.0"
+  }
+}
