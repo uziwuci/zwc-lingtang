@@ -8,4 +8,4 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "cyber-memorial-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "06ececed-ce0c-42b4-8032-3cfcabf36e19"
