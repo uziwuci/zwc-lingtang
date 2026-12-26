@@ -49,7 +49,7 @@ function pickRandom(list, fallback) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-/* 1. 注入页面可配置文案与遗像聚焦参数 */
+/* 1. 注入页面可配置文案、花圈落款与遗像聚焦参数 */
 function applyConfig() {
   if (CONFIG.siteTitle) {
     document.title = CONFIG.siteTitle;
@@ -73,13 +73,20 @@ function applyConfig() {
 
   const coupletLeft = document.getElementById('couplet-left');
   if (coupletLeft && CONFIG.coupletLeft) coupletLeft.textContent = CONFIG.coupletLeft;
-  const mobileLeft = document.getElementById('mobile-couplet-left');
-  if (mobileLeft && CONFIG.coupletLeft) mobileLeft.textContent = CONFIG.coupletLeft;
 
   const coupletRight = document.getElementById('couplet-right');
   if (coupletRight && CONFIG.coupletRight) coupletRight.textContent = CONFIG.coupletRight;
-  const mobileRight = document.getElementById('mobile-couplet-right');
-  if (mobileRight && CONFIG.coupletRight) mobileRight.textContent = CONFIG.coupletRight;
+
+  if (CONFIG.wreaths) {
+    const wlTop = document.getElementById('wreath-left-top');
+    const wlBot = document.getElementById('wreath-left-bottom');
+    const wrTop = document.getElementById('wreath-right-top');
+    const wrBot = document.getElementById('wreath-right-bottom');
+    if (wlTop && CONFIG.wreaths.left?.top) wlTop.textContent = CONFIG.wreaths.left.top;
+    if (wlBot && CONFIG.wreaths.left?.bottom) wlBot.textContent = CONFIG.wreaths.left.bottom;
+    if (wrTop && CONFIG.wreaths.right?.top) wrTop.textContent = CONFIG.wreaths.right.top;
+    if (wrBot && CONFIG.wreaths.right?.bottom) wrBot.textContent = CONFIG.wreaths.right.bottom;
+  }
 
   const portraitImg = document.getElementById('portrait-img');
   if (portraitImg) {
@@ -132,27 +139,27 @@ function initAmbientCanvas() {
   resize();
   window.addEventListener('resize', resize, { passive: true });
 
-  const paperCount = Math.min(20, Math.max(10, Math.floor(width / 80)));
+  const paperCount = Math.min(22, Math.max(10, Math.floor(width / 75)));
   const papers = Array.from({ length: paperCount }, () => ({
     x: Math.random() * width,
     y: Math.random() * height,
     size: 8 + Math.random() * 8,
-    speedY: 0.24 + Math.random() * 0.34,
-    driftX: (Math.random() - 0.5) * 0.25,
+    speedY: 0.22 + Math.random() * 0.34,
+    driftX: (Math.random() - 0.5) * 0.24,
     phase: Math.random() * Math.PI * 2,
     spin: (Math.random() - 0.5) * 0.012,
     angle: Math.random() * Math.PI * 2,
-    opacity: 0.055 + Math.random() * 0.09,
-    gold: Math.random() < 0.38,
+    opacity: 0.06 + Math.random() * 0.09,
+    gold: Math.random() < 0.42,
   }));
 
   const wisps = Array.from({ length: 8 }, () => ({
-    x: width * (0.2 + Math.random() * 0.6),
+    x: width * (0.18 + Math.random() * 0.64),
     y: height * Math.random(),
-    radius: 70 + Math.random() * 110,
+    radius: 75 + Math.random() * 110,
     speedY: 0.14 + Math.random() * 0.18,
     phase: Math.random() * Math.PI * 2,
-    opacity: 0.018 + Math.random() * 0.02,
+    opacity: 0.02 + Math.random() * 0.022,
   }));
 
   function drawPaper(p) {
@@ -162,16 +169,14 @@ function initAmbientCanvas() {
     const scaleX = Math.max(0.28, Math.abs(Math.cos(p.phase)));
     ctx.scale(scaleX, 1);
 
-    // 极淡方孔铜钱/纸钱轮廓
     ctx.fillStyle = p.gold
-      ? `rgba(201, 169, 110, ${p.opacity})`
-      : `rgba(218, 212, 200, ${p.opacity * 0.85})`;
+      ? `rgba(209, 174, 110, ${p.opacity})`
+      : `rgba(228, 220, 206, ${p.opacity * 0.85})`;
     ctx.beginPath();
     ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
     ctx.fill();
 
-    // 中心方孔挖空感
-    ctx.fillStyle = 'rgba(12, 12, 12, 0.72)';
+    ctx.fillStyle = 'rgba(15, 11, 9, 0.72)';
     const hole = p.size * 0.22;
     ctx.fillRect(-hole / 2, -hole / 2, hole, hole);
     ctx.restore();
@@ -180,7 +185,6 @@ function initAmbientCanvas() {
   function frame() {
     ctx.clearRect(0, 0, width, height);
 
-    // 柔和升腾青烟团
     for (const w of wisps) {
       w.y -= w.speedY;
       w.phase += 0.004;
@@ -190,15 +194,14 @@ function initAmbientCanvas() {
         w.x = width * (0.15 + Math.random() * 0.7);
       }
       const grad = ctx.createRadialGradient(wx, w.y, 0, wx, w.y, w.radius);
-      grad.addColorStop(0, `rgba(220, 215, 205, ${w.opacity})`);
-      grad.addColorStop(1, 'rgba(220, 215, 205, 0)');
+      grad.addColorStop(0, `rgba(228, 220, 208, ${w.opacity})`);
+      grad.addColorStop(1, 'rgba(228, 220, 208, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(wx, w.y, w.radius, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 缓落纸钱
     for (const p of papers) {
       p.phase += 0.015;
       p.angle += p.spin;
@@ -231,12 +234,11 @@ function initAmbientCanvas() {
   syncVisibility();
 }
 
-/* 3. 背景音乐静默开关（不预加载，避免文件缺失时产生 404 控制台报错） */
+/* 3. 背景音乐静默圆形开关（不预加载，避免文件缺失时产生 404 控制台报错） */
 function initBgmControl() {
   const btn = document.getElementById('bgm-toggle');
-  const label = document.getElementById('bgm-label');
   const hint = document.getElementById('bgm-hint');
-  if (!btn || !label) return;
+  if (!btn) return;
 
   const bgmUrl = CONFIG.bgmUrl || '/bgm.mp3';
   let audio = null;
@@ -250,12 +252,13 @@ function initBgmControl() {
     if (hintTimer) clearTimeout(hintTimer);
     hintTimer = setTimeout(() => {
       hint.hidden = true;
-    }, 3600);
+    }, 3400);
   };
 
   const setPlayingUI = (playing) => {
     btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    label.textContent = playing ? '播放中' : '静音';
+    btn.setAttribute('aria-label', playing ? '暂停背景音乐' : '播放背景音乐');
+    btn.title = playing ? '背景音乐播放中（点击静音）' : '背景音乐（默认静音）';
   };
 
   btn.addEventListener('click', async () => {
@@ -285,8 +288,8 @@ function initBgmControl() {
       const looksLikeAudio = contentType.includes('audio/') || contentType.includes('octet-stream');
       if (!probe.ok || !looksLikeAudio) {
         checkedMissing = true;
-        btn.title = '未检测到音频文件，请上传 public/bgm.mp3';
-        showHint('未检测到音频文件，放入 public/bgm.mp3 后自动生效');
+        btn.title = '未检测到音频文件（public/bgm.mp3）';
+        showHint('放入 public/bgm.mp3 后即可播放');
         return;
       }
 
@@ -304,12 +307,12 @@ function initBgmControl() {
     } catch {
       checkedMissing = true;
       setPlayingUI(false);
-      showHint('背景音乐暂不可用，请确认已放置 public/bgm.mp3');
+      showHint('背景音乐暂不可用');
     }
   });
 }
 
-/* 4. 电子上香、献花与磕头互动 */
+/* 4. 电子上香、献菊与磕头互动 */
 function initRituals() {
   const incenseCountEl = document.getElementById('incense-count');
   const flowerCountEl = document.getElementById('flower-count');
@@ -323,6 +326,10 @@ function initRituals() {
   const petalLayer = document.getElementById('petal-layer');
   const sanctuary = document.querySelector('.sanctuary');
   const sticks = Array.from(document.querySelectorAll('#incense-sticks .stick'));
+  const wreaths = [
+    document.getElementById('wreath-left'),
+    document.getElementById('wreath-right'),
+  ].filter(Boolean);
 
   const cooldownMs = Number(CONFIG.ritualCooldownMs) || 1200;
   let lastActionAt = 0;
@@ -352,24 +359,26 @@ function initRituals() {
     if (kowtowCountEl) kowtowCountEl.textContent = formatNumber(kow);
   };
 
-  const spawnFloatingText = (text) => {
+  const spawnFloatingText = (text, isGrand = false) => {
     if (!floatingLayer) return;
     const node = document.createElement('span');
-    node.className = 'float-toast';
+    node.className = isGrand ? 'float-toast float-toast-grand' : 'float-toast';
     node.textContent = text;
-    const jitterX = Math.round((Math.random() - 0.5) * 34);
-    node.style.marginLeft = `${jitterX}px`;
+    if (!isGrand) {
+      const jitterX = Math.round((Math.random() - 0.5) * 30);
+      node.style.marginLeft = `${jitterX}px`;
+    }
     floatingLayer.appendChild(node);
-    setTimeout(() => node.remove(), 2000);
+    setTimeout(() => node.remove(), isGrand ? 2250 : 2000);
   };
 
   const spawnSparks = () => {
     if (!floatingLayer) return;
-    for (let i = 0; i < 8; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
       const spark = document.createElement('span');
       spark.className = 'spark-dot';
-      const dx = `${Math.round((Math.random() - 0.5) * 90)}px`;
-      const dy = `${Math.round(-36 - Math.random() * 72)}px`;
+      const dx = `${Math.round((Math.random() - 0.5) * 104)}px`;
+      const dy = `${Math.round(-40 - Math.random() * 78)}px`;
       spark.style.setProperty('--dx', dx);
       spark.style.setProperty('--dy', dy);
       floatingLayer.appendChild(spark);
@@ -379,25 +388,33 @@ function initRituals() {
 
   const spawnPetals = () => {
     if (!petalLayer) return;
-    for (let i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 14; i += 1) {
       const petal = document.createElement('span');
-      petal.className = 'petal-particle';
-      const dx = `${Math.round((Math.random() - 0.5) * 180)}px`;
-      const dy = `${Math.round(-40 - Math.random() * 90)}px`;
-      const rot = `${Math.round((Math.random() - 0.5) * 260)}deg`;
+      petal.className = i % 3 === 0 ? 'petal-particle is-yellow' : 'petal-particle';
+      const dx = `${Math.round((Math.random() - 0.5) * 200)}px`;
+      const dy = `${Math.round(-46 - Math.random() * 96)}px`;
+      const rot = `${Math.round((Math.random() - 0.5) * 280)}deg`;
       petal.style.setProperty('--dx', dx);
       petal.style.setProperty('--dy', dy);
       petal.style.setProperty('--rot', rot);
       petalLayer.appendChild(petal);
-      setTimeout(() => petal.remove(), 1900);
+      setTimeout(() => petal.remove(), 1950);
     }
   };
 
-  const playRitualAnimation = (action) => {
-    const messages = (CONFIG.ritualMessages && CONFIG.ritualMessages[action]) || ['心诚则灵'];
-    spawnFloatingText(pickRandom(messages, '心诚则灵'));
+  const glowWreaths = () => {
+    wreaths.forEach((w) => {
+      w.classList.remove('is-glowing');
+      void w.offsetWidth;
+      w.classList.add('is-glowing');
+      setTimeout(() => w.classList.remove('is-glowing'), 1600);
+    });
+  };
 
+  const playRitualAnimation = (action) => {
     if (action === 'incense') {
+      const messages = CONFIG.ritualMessages?.incense || ['香火 +1'];
+      spawnFloatingText(pickRandom(messages, '香火 +1'));
       litCount = Math.min(3, litCount + 1);
       sticks.forEach((stick, idx) => {
         if (idx < litCount) {
@@ -415,11 +432,17 @@ function initRituals() {
       }
       spawnSparks();
     } else if (action === 'flower') {
+      const messages = CONFIG.ritualMessages?.flower || ['白菊 +1'];
+      spawnFloatingText(pickRandom(messages, '白菊 +1'));
       spawnPetals();
-    } else if (action === 'kowtow' && sanctuary) {
-      sanctuary.classList.remove('is-kowtowing');
-      void sanctuary.offsetWidth;
-      sanctuary.classList.add('is-kowtowing');
+      glowWreaths();
+    } else if (action === 'kowtow') {
+      spawnFloatingText(CONFIG.kowtowBannerText || '咚！咚！咚！心诚则灵', true);
+      if (sanctuary) {
+        sanctuary.classList.remove('is-kowtowing');
+        void sanctuary.offsetWidth;
+        sanctuary.classList.add('is-kowtowing');
+      }
     }
   };
 
@@ -431,7 +454,7 @@ function initRituals() {
   const triggerAction = async (action) => {
     const now = Date.now();
     if (inFlight || now - lastActionAt < cooldownMs) {
-      setFeedback('心急吃不了热豆腐，请稍候一秒再拜。');
+      setFeedback('心诚则灵，请稍候一秒再拜。');
       return;
     }
     lastActionAt = now;
@@ -489,7 +512,7 @@ function initRituals() {
   loadInitialStats();
 }
 
-/* 5. 赛博吊唁簿（追思留言墙） */
+/* 5. 赛博吊唁簿（宣纸暗笺线装册页） */
 function initGuestbook() {
   const form = document.getElementById('message-form');
   const nickInput = document.getElementById('input-nickname');
@@ -500,6 +523,7 @@ function initGuestbook() {
   const listEl = document.getElementById('messages-list');
   const emptyEl = document.getElementById('messages-empty');
   const totalEl = document.getElementById('messages-total');
+  const loadMoreWrap = document.getElementById('load-more-wrap');
   const loadMoreBtn = document.getElementById('btn-load-more');
 
   if (!form || !listEl) return;
@@ -560,10 +584,15 @@ function initGuestbook() {
 
   const syncListState = () => {
     if (totalEl) totalEl.textContent = formatNumber(totalCount);
-    if (emptyEl) emptyEl.hidden = listEl.children.length > 0;
+    const hasItems = listEl.children.length > 0;
+    if (emptyEl) emptyEl.hidden = hasItems;
+    const showLoadMore = totalCount > 0 && hasItems && hasMore;
     if (loadMoreBtn) {
-      loadMoreBtn.hidden = !hasMore;
+      loadMoreBtn.hidden = !showLoadMore;
       loadMoreBtn.disabled = loading;
+    }
+    if (loadMoreWrap) {
+      loadMoreWrap.hidden = !showLoadMore;
     }
   };
 
@@ -577,6 +606,7 @@ function initGuestbook() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         if (!append) setNotice(data.error || '加载吊唁留言失败', 'error');
+        syncListState();
         return;
       }
 
@@ -596,6 +626,7 @@ function initGuestbook() {
       syncListState();
     } catch {
       if (!append) setNotice('暂时无法读取留言列表', 'error');
+      syncListState();
     } finally {
       loading = false;
       if (loadMoreBtn) loadMoreBtn.disabled = false;
@@ -662,6 +693,7 @@ function initGuestbook() {
     }
   });
 
+  syncListState();
   loadMessages(1, false);
 }
 
